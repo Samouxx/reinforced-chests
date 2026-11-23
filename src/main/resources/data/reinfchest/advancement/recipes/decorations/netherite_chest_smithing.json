@@ -27,7 +27,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "reinfchest:netherite_chest_smithing"
+        "recipes": "reinfchest:netherite_chest_smithing"
       }
     }
   },
