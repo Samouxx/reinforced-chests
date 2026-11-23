@@ -2,11 +2,9 @@ package atonkish.reinfchest.block.entity;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
-
-import net.minecraft.block.Block;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.util.Identifier;
-
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import atonkish.reinfchest.block.ModBlocks;
 import atonkish.reinfchest.mixin.BlockEntityTypeAccessor;
 import atonkish.reinfchest.mixin.BlockEntityTypeInvoker;
@@ -23,7 +21,7 @@ public class ModBlockEntityType {
       Block block = ModBlocks.REINFORCED_CHEST_MAP.get(material);
       BlockEntityType<ReinforcedChestBlockEntity> blockEntityType =
           BlockEntityTypeInvoker.create(
-              Identifier.of(namespace, id).toString(),
+              Identifier.fromNamespaceAndPath(namespace, id).toString(),
               (blockPos, blockState) ->
                   new ReinforcedChestBlockEntity(material, blockPos, blockState),
               block);

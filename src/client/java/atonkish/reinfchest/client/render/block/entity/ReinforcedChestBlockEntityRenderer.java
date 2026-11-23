@@ -1,38 +1,34 @@
 package atonkish.reinfchest.client.render.block.entity;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.ChestBlock;
-import net.minecraft.block.DoubleBlockProperties;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.ChestBlockEntity;
-import net.minecraft.block.entity.LidOpenable;
-import net.minecraft.block.enums.ChestType;
-import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.RenderLayers;
-import net.minecraft.client.render.block.entity.BlockEntityRenderer;
-import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
-import net.minecraft.client.render.block.entity.ChestBlockEntityRenderer;
-import net.minecraft.client.render.block.entity.LightmapCoordinatesRetriever;
-import net.minecraft.client.render.block.entity.model.ChestBlockModel;
-import net.minecraft.client.render.block.entity.state.BlockEntityRenderState;
-import net.minecraft.client.render.block.entity.state.ChestBlockEntityRenderState;
-import net.minecraft.client.render.command.ModelCommandRenderer;
-import net.minecraft.client.render.command.OrderedRenderCommandQueue;
-import net.minecraft.client.render.entity.model.EntityModelLayers;
-import net.minecraft.client.render.state.CameraRenderState;
-import net.minecraft.client.texture.Sprite;
-import net.minecraft.client.texture.SpriteHolder;
-import net.minecraft.client.util.SpriteIdentifier;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.RotationAxis;
-import net.minecraft.util.math.Vec3d;
-
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.object.chest.ChestModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.BrightnessCombiner;
+import net.minecraft.client.renderer.blockentity.ChestRenderer;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.blockentity.state.ChestRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.MaterialSet;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.DoubleBlockCombiner;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.LidBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ChestType;
+import net.minecraft.world.phys.Vec3;
 import it.unimi.dsi.fastutil.floats.Float2FloatFunction;
 import it.unimi.dsi.fastutil.ints.Int2IntFunction;
 import org.jetbrains.annotations.Nullable;
@@ -40,116 +36,118 @@ import org.jetbrains.annotations.Nullable;
 import atonkish.reinfchest.block.ReinforcedChestBlock;
 import atonkish.reinfchest.client.render.ModTexturedRenderLayers;
 import atonkish.reinfcore.util.ReinforcingMaterial;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 
 @Environment(EnvType.CLIENT)
-public class ReinforcedChestBlockEntityRenderer<T extends BlockEntity & LidOpenable>
-    implements BlockEntityRenderer<T, ChestBlockEntityRenderState> {
-  private final SpriteHolder materials;
-  private final ChestBlockModel singleChest;
-  private final ChestBlockModel doubleChestLeft;
-  private final ChestBlockModel doubleChestRight;
+public class ReinforcedChestBlockEntityRenderer<T extends BlockEntity & LidBlockEntity>
+    implements BlockEntityRenderer<T, ChestRenderState> {
+  private final MaterialSet materials;
+  private final ChestModel singleChest;
+  private final ChestModel doubleChestLeft;
+  private final ChestModel doubleChestRight;
   private final boolean christmas;
 
-  public ReinforcedChestBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
-    this.materials = context.spriteHolder();
-    this.christmas = ChestBlockEntityRenderer.isAroundChristmas();
-    this.singleChest = new ChestBlockModel(context.getLayerModelPart(EntityModelLayers.CHEST));
+  public ReinforcedChestBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
+    this.materials = context.materials();
+    this.christmas = ChestRenderer.xmasTextures();
+    this.singleChest = new ChestModel(context.bakeLayer(ModelLayers.CHEST));
     this.doubleChestLeft =
-        new ChestBlockModel(context.getLayerModelPart(EntityModelLayers.DOUBLE_CHEST_LEFT));
+        new ChestModel(context.bakeLayer(ModelLayers.DOUBLE_CHEST_LEFT));
     this.doubleChestRight =
-        new ChestBlockModel(context.getLayerModelPart(EntityModelLayers.DOUBLE_CHEST_RIGHT));
+        new ChestModel(context.bakeLayer(ModelLayers.DOUBLE_CHEST_RIGHT));
   }
 
-  public ChestBlockEntityRenderState createRenderState() {
-    return new ChestBlockEntityRenderState();
+  public ChestRenderState createRenderState() {
+    return new ChestRenderState();
   }
 
   @Override
-  public void updateRenderState(
+  public void extractRenderState(
       T blockEntity,
-      ChestBlockEntityRenderState chestBlockEntityRenderState,
+      ChestRenderState chestBlockEntityRenderState,
       float f,
-      Vec3d vec3d,
-      @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand) {
-    BlockEntityRenderState.updateBlockEntityRenderState(
+      Vec3 vec3d,
+      @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlayCommand) {
+    BlockEntityRenderState.extractBase(
         blockEntity, chestBlockEntityRenderState, crumblingOverlayCommand);
-    boolean bl = blockEntity.getWorld() != null;
+    boolean bl = blockEntity.getLevel() != null;
     BlockState blockState =
         bl
-            ? blockEntity.getCachedState()
-            : (BlockState) Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, Direction.SOUTH);
-    chestBlockEntityRenderState.chestType =
-        blockState.contains(ChestBlock.CHEST_TYPE)
-            ? (ChestType) blockState.get(ChestBlock.CHEST_TYPE)
+            ? blockEntity.getBlockState()
+            : (BlockState) Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH);
+    chestBlockEntityRenderState.type =
+        blockState.hasProperty(ChestBlock.TYPE)
+            ? (ChestType) blockState.getValue(ChestBlock.TYPE)
             : ChestType.SINGLE;
-    chestBlockEntityRenderState.yaw =
-        ((Direction) blockState.get(ChestBlock.FACING)).getPositiveHorizontalDegrees();
-    chestBlockEntityRenderState.variant = this.getVariant(blockEntity, this.christmas);
-    DoubleBlockProperties.PropertySource<? extends ChestBlockEntity> propertySource;
+    chestBlockEntityRenderState.angle =
+        ((Direction) blockState.getValue(ChestBlock.FACING)).toYRot();
+    chestBlockEntityRenderState.material = this.getVariant(blockEntity, this.christmas);
+    DoubleBlockCombiner.NeighborCombineResult<? extends ChestBlockEntity> propertySource;
     if (bl && blockState.getBlock() instanceof ReinforcedChestBlock chestBlock) {
       propertySource =
-          chestBlock.getBlockEntitySource(
-              blockState, blockEntity.getWorld(), blockEntity.getPos(), true);
+          chestBlock.combine(
+              blockState, blockEntity.getLevel(), blockEntity.getBlockPos(), true);
     } else {
-      propertySource = DoubleBlockProperties.PropertyRetriever::getFallback;
+      propertySource = DoubleBlockCombiner.Combiner::acceptNone;
     }
 
-    chestBlockEntityRenderState.lidAnimationProgress =
+    chestBlockEntityRenderState.open =
         ((Float2FloatFunction)
                 propertySource.apply(
-                    ChestBlock.getAnimationProgressRetriever((LidOpenable) blockEntity)))
+                    ChestBlock.opennessCombiner((LidBlockEntity) blockEntity)))
             .get(f);
-    if (chestBlockEntityRenderState.chestType != ChestType.SINGLE) {
-      chestBlockEntityRenderState.lightmapCoordinates =
-          ((Int2IntFunction) propertySource.apply(new LightmapCoordinatesRetriever<>()))
-              .applyAsInt(chestBlockEntityRenderState.lightmapCoordinates);
+    if (chestBlockEntityRenderState.type != ChestType.SINGLE) {
+      chestBlockEntityRenderState.lightCoords =
+          ((Int2IntFunction) propertySource.apply(new BrightnessCombiner<>()))
+              .applyAsInt(chestBlockEntityRenderState.lightCoords);
     }
   }
 
-  public void render(
-      ChestBlockEntityRenderState chestBlockEntityRenderState,
-      MatrixStack matrixStack,
-      OrderedRenderCommandQueue orderedRenderCommandQueue,
+  public void submit(
+      ChestRenderState chestBlockEntityRenderState,
+      PoseStack matrixStack,
+      SubmitNodeCollector orderedRenderCommandQueue,
       CameraRenderState cameraRenderState) {
-    matrixStack.push();
+    matrixStack.pushPose();
     matrixStack.translate(0.5F, 0.5F, 0.5F);
-    matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-chestBlockEntityRenderState.yaw));
+    matrixStack.mulPose(Axis.YP.rotationDegrees(-chestBlockEntityRenderState.angle));
     matrixStack.translate(-0.5F, -0.5F, -0.5F);
-    float f = chestBlockEntityRenderState.lidAnimationProgress;
+    float f = chestBlockEntityRenderState.open;
     f = 1.0F - f;
     f = 1.0F - f * f * f;
     ReinforcingMaterial material =
         ((ReinforcedChestBlock) chestBlockEntityRenderState.blockState.getBlock()).getMaterial();
-    SpriteIdentifier spriteIdentifier =
+    Material spriteIdentifier =
         ModTexturedRenderLayers.getReinforcedChestTextureId(
-            material, chestBlockEntityRenderState.variant, chestBlockEntityRenderState.chestType);
-    RenderLayer renderLayer = spriteIdentifier.getRenderLayer(RenderLayers::entityCutout);
-    Sprite sprite = this.materials.getSprite(spriteIdentifier);
-    if (chestBlockEntityRenderState.chestType != ChestType.SINGLE) {
-      if (chestBlockEntityRenderState.chestType == ChestType.LEFT) {
+            material, chestBlockEntityRenderState.material, chestBlockEntityRenderState.type);
+    RenderType renderLayer = spriteIdentifier.renderType(RenderTypes::entityCutout);
+    TextureAtlasSprite sprite = this.materials.get(spriteIdentifier);
+    if (chestBlockEntityRenderState.type != ChestType.SINGLE) {
+      if (chestBlockEntityRenderState.type == ChestType.LEFT) {
         orderedRenderCommandQueue.submitModel(
             this.doubleChestLeft,
             f,
             matrixStack,
             renderLayer,
-            chestBlockEntityRenderState.lightmapCoordinates,
-            OverlayTexture.DEFAULT_UV,
+            chestBlockEntityRenderState.lightCoords,
+            OverlayTexture.NO_OVERLAY,
             -1,
             sprite,
             0,
-            chestBlockEntityRenderState.crumblingOverlay);
+            chestBlockEntityRenderState.breakProgress);
       } else {
         orderedRenderCommandQueue.submitModel(
             this.doubleChestRight,
             f,
             matrixStack,
             renderLayer,
-            chestBlockEntityRenderState.lightmapCoordinates,
-            OverlayTexture.DEFAULT_UV,
+            chestBlockEntityRenderState.lightCoords,
+            OverlayTexture.NO_OVERLAY,
             -1,
             sprite,
             0,
-            chestBlockEntityRenderState.crumblingOverlay);
+            chestBlockEntityRenderState.breakProgress);
       }
     } else {
       orderedRenderCommandQueue.submitModel(
@@ -157,23 +155,23 @@ public class ReinforcedChestBlockEntityRenderer<T extends BlockEntity & LidOpena
           f,
           matrixStack,
           renderLayer,
-          chestBlockEntityRenderState.lightmapCoordinates,
-          OverlayTexture.DEFAULT_UV,
+          chestBlockEntityRenderState.lightCoords,
+          OverlayTexture.NO_OVERLAY,
           -1,
           sprite,
           0,
-          chestBlockEntityRenderState.crumblingOverlay);
+          chestBlockEntityRenderState.breakProgress);
     }
 
-    matrixStack.pop();
+    matrixStack.popPose();
   }
 
-  private ChestBlockEntityRenderState.Variant getVariant(
+  private ChestRenderState.ChestMaterialType getVariant(
       BlockEntity blockEntity, boolean christmas) {
     if (christmas) {
-      return ChestBlockEntityRenderState.Variant.CHRISTMAS;
+      return ChestRenderState.ChestMaterialType.CHRISTMAS;
     } else {
-      return ChestBlockEntityRenderState.Variant.REGULAR;
+      return ChestRenderState.ChestMaterialType.REGULAR;
     }
   }
 }

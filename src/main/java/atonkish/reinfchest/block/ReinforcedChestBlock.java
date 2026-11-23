@@ -4,28 +4,26 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
-
-import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.ChestBlock;
-import net.minecraft.block.DoubleBlockProperties;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.block.entity.ChestBlockEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.inventory.DoubleInventory;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.screen.NamedScreenHandlerFactory;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.stat.Stat;
-import net.minecraft.stat.Stats;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.stats.Stat;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.CompoundContainer;
+import net.minecraft.world.Container;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.DoubleBlockCombiner;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 import atonkish.reinfchest.block.entity.ReinforcedChestBlockEntity;
@@ -36,8 +34,8 @@ import atonkish.reinfcore.util.ReinforcingMaterial;
 public class ReinforcedChestBlock extends ChestBlock {
   private static final Map<
           ReinforcingMaterial,
-          DoubleBlockProperties.PropertyRetriever<
-              ChestBlockEntity, Optional<NamedScreenHandlerFactory>>>
+          DoubleBlockCombiner.Combiner<
+              ChestBlockEntity, Optional<MenuProvider>>>
       NAME_RETRIEVER_MAP = new LinkedHashMap<>();
   private final ReinforcingMaterial material;
 
@@ -46,33 +44,33 @@ public class ReinforcedChestBlock extends ChestBlock {
       SoundEvent openSound,
       SoundEvent closeSound,
       Supplier<BlockEntityType<? extends ChestBlockEntity>> supplier,
-      AbstractBlock.Settings settings) {
+      BlockBehaviour.Properties settings) {
     super(supplier, openSound, closeSound, settings);
     this.material = material;
 
     registerMaterialNameRetriever(material);
   }
 
-  protected static DoubleBlockProperties.PropertyRetriever<
-          ChestBlockEntity, Optional<NamedScreenHandlerFactory>>
+  protected static DoubleBlockCombiner.Combiner<
+          ChestBlockEntity, Optional<MenuProvider>>
       registerMaterialNameRetriever(ReinforcingMaterial material) {
     if (!NAME_RETRIEVER_MAP.containsKey(material)) {
-      DoubleBlockProperties.PropertyRetriever<ChestBlockEntity, Optional<NamedScreenHandlerFactory>>
+      DoubleBlockCombiner.Combiner<ChestBlockEntity, Optional<MenuProvider>>
           nameRetriever =
-              new DoubleBlockProperties.PropertyRetriever<
-                  ChestBlockEntity, Optional<NamedScreenHandlerFactory>>() {
-                public Optional<NamedScreenHandlerFactory> getFromBoth(
+              new DoubleBlockCombiner.Combiner<
+                  ChestBlockEntity, Optional<MenuProvider>>() {
+                public Optional<MenuProvider> acceptDouble(
                     ChestBlockEntity chestBlockEntity, ChestBlockEntity chestBlockEntity2) {
-                  final Inventory inventory =
-                      new DoubleInventory(chestBlockEntity, chestBlockEntity2);
+                  final Container inventory =
+                      new CompoundContainer(chestBlockEntity, chestBlockEntity2);
                   return Optional.of(
-                      new NamedScreenHandlerFactory() {
-                        @Nullable public ScreenHandler createMenu(
-                            int i, PlayerInventory playerInventory, PlayerEntity playerEntity) {
-                          if (chestBlockEntity.checkUnlocked(playerEntity)
-                              && chestBlockEntity2.checkUnlocked(playerEntity)) {
-                            chestBlockEntity.generateLoot(playerInventory.player);
-                            chestBlockEntity2.generateLoot(playerInventory.player);
+                      new MenuProvider() {
+                        @Nullable public AbstractContainerMenu createMenu(
+                            int i, Inventory playerInventory, Player playerEntity) {
+                          if (chestBlockEntity.canOpen(playerEntity)
+                              && chestBlockEntity2.canOpen(playerEntity)) {
+                            chestBlockEntity.unpackLootTable(playerInventory.player);
+                            chestBlockEntity2.unpackLootTable(playerInventory.player);
                             return ReinforcedStorageScreenHandler.createDoubleBlockScreen(
                                 material, i, playerInventory, inventory);
                           } else {
@@ -80,16 +78,16 @@ public class ReinforcedChestBlock extends ChestBlock {
                           }
                         }
 
-                        public Text getDisplayName() {
+                        public Component getDisplayName() {
                           if (chestBlockEntity.hasCustomName()) {
                             return chestBlockEntity.getDisplayName();
                           } else {
                             String namespace =
-                                BlockEntityType.getId(chestBlockEntity.getType()).getNamespace();
-                            return (Text)
+                                BlockEntityType.getKey(chestBlockEntity.getType()).getNamespace();
+                            return (Component)
                                 (chestBlockEntity2.hasCustomName()
                                     ? chestBlockEntity2.getDisplayName()
-                                    : Text.translatable(
+                                    : Component.translatable(
                                         "container."
                                             + namespace
                                             + "."
@@ -100,12 +98,12 @@ public class ReinforcedChestBlock extends ChestBlock {
                       });
                 }
 
-                public Optional<NamedScreenHandlerFactory> getFrom(
+                public Optional<MenuProvider> acceptSingle(
                     ChestBlockEntity chestBlockEntity) {
                   return Optional.of(chestBlockEntity);
                 }
 
-                public Optional<NamedScreenHandlerFactory> getFallback() {
+                public Optional<MenuProvider> acceptNone() {
                   return Optional.empty();
                 }
               };
@@ -116,21 +114,21 @@ public class ReinforcedChestBlock extends ChestBlock {
   }
 
   @Override
-  protected Stat<Identifier> getOpenStat() {
-    return Stats.CUSTOM.getOrCreateStat(ModStats.OPEN_REINFORCED_CHEST_MAP.get(this.material));
+  protected Stat<Identifier> getOpenChestStat() {
+    return Stats.CUSTOM.get(ModStats.OPEN_REINFORCED_CHEST_MAP.get(this.material));
   }
 
   @Override
-  @Nullable public NamedScreenHandlerFactory createScreenHandlerFactory(
-      BlockState state, World world, BlockPos pos) {
-    return ((Optional<NamedScreenHandlerFactory>)
-            this.getBlockEntitySource(state, world, pos, false)
+  @Nullable public MenuProvider getMenuProvider(
+      BlockState state, Level world, BlockPos pos) {
+    return ((Optional<MenuProvider>)
+            this.combine(state, world, pos, false)
                 .apply(NAME_RETRIEVER_MAP.get(this.material)))
-        .orElse((NamedScreenHandlerFactory) null);
+        .orElse((MenuProvider) null);
   }
 
   @Override
-  public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+  public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
     return new ReinforcedChestBlockEntity(this.material, pos, state);
   }
 

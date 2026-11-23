@@ -2,31 +2,28 @@ package atonkish.reinfchest.client.render;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
-
-import net.minecraft.block.enums.ChestType;
-import net.minecraft.client.render.TexturedRenderLayers;
-import net.minecraft.client.render.block.entity.state.ChestBlockEntityRenderState;
-import net.minecraft.client.util.SpriteIdentifier;
-import net.minecraft.util.Identifier;
-
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.blockentity.state.ChestRenderState;
+import net.minecraft.client.resources.model.Material;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import atonkish.reinfcore.util.ReinforcingMaterial;
 
 @Environment(EnvType.CLIENT)
 public class ModTexturedRenderLayers {
-  public static final Map<ReinforcingMaterial, SpriteIdentifier> REINFORCED_CHEST_SINGLE_MAP =
+  public static final Map<ReinforcingMaterial, Material> REINFORCED_CHEST_SINGLE_MAP =
       new LinkedHashMap<>();
-  public static final Map<ReinforcingMaterial, SpriteIdentifier> REINFORCED_CHEST_LEFT_MAP =
+  public static final Map<ReinforcingMaterial, Material> REINFORCED_CHEST_LEFT_MAP =
       new LinkedHashMap<>();
-  public static final Map<ReinforcingMaterial, SpriteIdentifier> REINFORCED_CHEST_RIGHT_MAP =
+  public static final Map<ReinforcingMaterial, Material> REINFORCED_CHEST_RIGHT_MAP =
       new LinkedHashMap<>();
 
-  public static SpriteIdentifier registerMaterialSingleSprite(
+  public static Material registerMaterialSingleSprite(
       String namespace, ReinforcingMaterial material) {
     if (!REINFORCED_CHEST_SINGLE_MAP.containsKey(material)) {
-      SpriteIdentifier identifier =
+      Material identifier =
           getReinforcedChestTextureSpriteIdentifier(namespace, material, "single");
       REINFORCED_CHEST_SINGLE_MAP.put(material, identifier);
     }
@@ -34,10 +31,10 @@ public class ModTexturedRenderLayers {
     return REINFORCED_CHEST_SINGLE_MAP.get(material);
   }
 
-  public static SpriteIdentifier registerMaterialLeftSprite(
+  public static Material registerMaterialLeftSprite(
       String namespace, ReinforcingMaterial material) {
     if (!REINFORCED_CHEST_LEFT_MAP.containsKey(material)) {
-      SpriteIdentifier identifier =
+      Material identifier =
           getReinforcedChestTextureSpriteIdentifier(namespace, material, "left");
       REINFORCED_CHEST_LEFT_MAP.put(material, identifier);
     }
@@ -45,10 +42,10 @@ public class ModTexturedRenderLayers {
     return REINFORCED_CHEST_LEFT_MAP.get(material);
   }
 
-  public static SpriteIdentifier registerMaterialRightSprite(
+  public static Material registerMaterialRightSprite(
       String namespace, ReinforcingMaterial material) {
     if (!REINFORCED_CHEST_RIGHT_MAP.containsKey(material)) {
-      SpriteIdentifier identifier =
+      Material identifier =
           getReinforcedChestTextureSpriteIdentifier(namespace, material, "right");
       REINFORCED_CHEST_RIGHT_MAP.put(material, identifier);
     }
@@ -56,22 +53,22 @@ public class ModTexturedRenderLayers {
     return REINFORCED_CHEST_RIGHT_MAP.get(material);
   }
 
-  private static SpriteIdentifier getReinforcedChestTextureSpriteIdentifier(
+  private static Material getReinforcedChestTextureSpriteIdentifier(
       String namespace, ReinforcingMaterial material, String variant) {
     Identifier textureId =
-        Identifier.of(namespace, String.format("entity/chest/%s/%s", material.getName(), variant));
-    return new SpriteIdentifier(TexturedRenderLayers.CHEST_ATLAS_TEXTURE, textureId);
+        Identifier.fromNamespaceAndPath(namespace, String.format("entity/chest/%s/%s", material.getName(), variant));
+    return new Material(Sheets.CHEST_SHEET, textureId);
   }
 
-  public static SpriteIdentifier getReinforcedChestTextureId(
-      ReinforcingMaterial material, ChestBlockEntityRenderState.Variant variant, ChestType type) {
+  public static Material getReinforcedChestTextureId(
+      ReinforcingMaterial material, ChestRenderState.ChestMaterialType variant, ChestType type) {
     switch (variant) {
-      case ChestBlockEntityRenderState.Variant.CHRISTMAS:
+      case ChestRenderState.ChestMaterialType.CHRISTMAS:
         return getReinforcedChestTextureId(
             type,
-            TexturedRenderLayers.CHRISTMAS_CHEST,
-            TexturedRenderLayers.CHRISTMAS_CHEST_LEFT,
-            TexturedRenderLayers.CHRISTMAS_CHEST_RIGHT);
+            Sheets.CHEST_XMAS_LOCATION,
+            Sheets.CHEST_XMAS_LOCATION_LEFT,
+            Sheets.CHEST_XMAS_LOCATION_RIGHT);
       default:
         return getReinforcedChestTextureId(
             type,
@@ -81,8 +78,8 @@ public class ModTexturedRenderLayers {
     }
   }
 
-  private static SpriteIdentifier getReinforcedChestTextureId(
-      ChestType type, SpriteIdentifier single, SpriteIdentifier left, SpriteIdentifier right) {
+  private static Material getReinforcedChestTextureId(
+      ChestType type, Material single, Material left, Material right) {
     switch (type) {
       case LEFT:
         return left;

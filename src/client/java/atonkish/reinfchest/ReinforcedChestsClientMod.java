@@ -1,11 +1,9 @@
 package atonkish.reinfchest;
 
-import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
-
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.loader.api.FabricLoader;
-
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import atonkish.reinfchest.api.ReinforcedChestsClientModInitializer;
 import atonkish.reinfchest.api.ReinforcedChestsClientRegistry;
 import atonkish.reinfchest.block.entity.ModBlockEntityType;
@@ -56,7 +54,7 @@ public class ReinforcedChestsClientMod implements ReinforcedCoreClientModInitial
           ReinforcedChestsMod.MOD_ID, material);
 
       // Block Entity Renderer
-      BlockEntityRendererFactories.register(
+      BlockEntityRenderers.register(
           ModBlockEntityType.REINFORCED_CHEST_MAP.get(material),
           ReinforcedChestBlockEntityRenderer::new);
     }

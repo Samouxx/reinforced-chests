@@ -1,13 +1,11 @@
 package atonkish.reinfchest.api;
 
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.TexturedRenderLayers;
-import net.minecraft.client.util.SpriteIdentifier;
-import net.minecraft.util.Identifier;
-
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.resources.model.Material;
+import net.minecraft.resources.Identifier;
 import atonkish.reinfchest.client.render.ModTexturedRenderLayers;
 import atonkish.reinfcore.util.ReinforcingMaterial;
 
@@ -16,26 +14,26 @@ public class ReinforcedChestsClientRegistry {
   @Deprecated
   public static Identifier registerMaterialAtlasTexture(
       String namespace, ReinforcingMaterial material) {
-    return TexturedRenderLayers.CHEST_ATLAS_TEXTURE;
+    return Sheets.CHEST_SHEET;
   }
 
   @Deprecated
-  public static RenderLayer registerMaterialRenderLayer(
+  public static RenderType registerMaterialRenderLayer(
       String namespace, ReinforcingMaterial material) {
-    return TexturedRenderLayers.getChest();
+    return Sheets.chestSheet();
   }
 
-  public static SpriteIdentifier registerMaterialSingleSprite(
+  public static Material registerMaterialSingleSprite(
       String namespace, ReinforcingMaterial material) {
     return ModTexturedRenderLayers.registerMaterialSingleSprite(namespace, material);
   }
 
-  public static SpriteIdentifier registerMaterialLeftSprite(
+  public static Material registerMaterialLeftSprite(
       String namespace, ReinforcingMaterial material) {
     return ModTexturedRenderLayers.registerMaterialLeftSprite(namespace, material);
   }
 
-  public static SpriteIdentifier registerMaterialRightSprite(
+  public static Material registerMaterialRightSprite(
       String namespace, ReinforcingMaterial material) {
     return ModTexturedRenderLayers.registerMaterialRightSprite(namespace, material);
   }

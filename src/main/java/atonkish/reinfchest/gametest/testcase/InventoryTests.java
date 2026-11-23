@@ -2,15 +2,13 @@ package atonkish.reinfchest.gametest.testcase;
 
 import java.util.ArrayList;
 import java.util.Collection;
-
-import net.minecraft.block.ChestBlock;
-import net.minecraft.block.enums.ChestType;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.text.Text;
-import net.minecraft.util.BlockRotation;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.Container;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import atonkish.reinfchest.ReinforcedChestsMod;
 import atonkish.reinfchest.block.ModBlocks;
 import atonkish.reinfchest.gametest.util.TestIdentifier;
@@ -108,37 +106,37 @@ public class InventoryTests {
         20,
         0,
         true,
-        BlockRotation.NONE,
+        Rotation.NONE,
         false,
         1,
         1,
         false,
         (context) -> {
           // Arrange
-          BlockPos blockPos = BlockPos.ORIGIN;
-          context.setBlockState(blockPos, chestBlock);
+          BlockPos blockPos = BlockPos.ZERO;
+          context.setBlock(blockPos, chestBlock);
 
           // Act
-          Inventory inventory =
-              ChestBlock.getInventory(
+          Container inventory =
+              ChestBlock.getContainer(
                   chestBlock,
                   context.getBlockState(blockPos),
-                  context.getWorld(),
-                  context.getAbsolutePos(blockPos),
+                  context.getLevel(),
+                  context.absolutePos(blockPos),
                   false);
 
           // Assert
           try {
-            context.assertEquals(
-                inventory.size(),
+            context.assertValueEqual(
+                inventory.getContainerSize(),
                 size,
-                Text.of(String.format("%s single inventory size", chestBlock)));
+                Component.nullToEmpty(String.format("%s single inventory size", chestBlock)));
           } catch (Exception e) {
             ReinforcedChestsMod.LOGGER.error("[{}] {}", testIdentifier, e.getMessage());
             throw e;
           }
 
-          context.complete();
+          context.succeed();
         });
   }
 
@@ -153,41 +151,41 @@ public class InventoryTests {
         20,
         0,
         true,
-        BlockRotation.NONE,
+        Rotation.NONE,
         false,
         1,
         1,
         false,
         (context) -> {
           // Arrange
-          BlockPos blockPos = BlockPos.ORIGIN;
-          context.setBlockState(
-              blockPos, chestBlock.getDefaultState().with(ChestBlock.CHEST_TYPE, ChestType.LEFT));
-          context.setBlockState(
+          BlockPos blockPos = BlockPos.ZERO;
+          context.setBlock(
+              blockPos, chestBlock.defaultBlockState().setValue(ChestBlock.TYPE, ChestType.LEFT));
+          context.setBlock(
               blockPos.east(1),
-              chestBlock.getDefaultState().with(ChestBlock.CHEST_TYPE, ChestType.RIGHT));
+              chestBlock.defaultBlockState().setValue(ChestBlock.TYPE, ChestType.RIGHT));
 
           // Act
-          Inventory inventory =
-              ChestBlock.getInventory(
+          Container inventory =
+              ChestBlock.getContainer(
                   chestBlock,
                   context.getBlockState(blockPos),
-                  context.getWorld(),
-                  context.getAbsolutePos(blockPos),
+                  context.getLevel(),
+                  context.absolutePos(blockPos),
                   false);
 
           // Assert
           try {
-            context.assertEquals(
-                inventory.size(),
+            context.assertValueEqual(
+                inventory.getContainerSize(),
                 size,
-                Text.of(String.format("%s double inventory size", chestBlock)));
+                Component.nullToEmpty(String.format("%s double inventory size", chestBlock)));
           } catch (Exception e) {
             ReinforcedChestsMod.LOGGER.error("[{}] {}", testIdentifier, e.getMessage());
             throw e;
           }
 
-          context.complete();
+          context.succeed();
         });
   }
 }

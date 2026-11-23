@@ -1,65 +1,64 @@
 package atonkish.reinfchest.block.entity;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.block.ChestBlock;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.block.entity.ChestBlockEntity;
-import net.minecraft.block.entity.ViewerCountManager;
-import net.minecraft.block.enums.ChestType;
-import net.minecraft.entity.ContainerUser;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.inventory.DoubleInventory;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.collection.DefaultedList;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
-
 import atonkish.reinfcore.screen.ReinforcedStorageScreenHandler;
 import atonkish.reinfcore.util.ReinforcingMaterial;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.NonNullList;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.CompoundContainer;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.ContainerUser;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ChestType;
 
 public class ReinforcedChestBlockEntity extends ChestBlockEntity {
-  private final ViewerCountManager stateManager;
+  private final ContainerOpenersCounter stateManager;
   private final ReinforcingMaterial cachedMaterial;
 
   public ReinforcedChestBlockEntity(
       ReinforcingMaterial material, BlockPos blockPos, BlockState blockState) {
     super(ModBlockEntityType.REINFORCED_CHEST_MAP.get(material), blockPos, blockState);
-    this.setHeldStacks(DefaultedList.ofSize(material.getSize(), ItemStack.EMPTY));
+    this.setItems(NonNullList.withSize(material.getSize(), ItemStack.EMPTY));
     this.stateManager =
-        new ViewerCountManager() {
+        new ContainerOpenersCounter() {
           @Override
-          protected void onContainerOpen(World world, BlockPos pos, BlockState state) {
-            ReinforcedChestBlockEntity.playSound(world, pos, state, SoundEvents.BLOCK_CHEST_OPEN);
+          protected void onOpen(Level world, BlockPos pos, BlockState state) {
+            ReinforcedChestBlockEntity.playSound(world, pos, state, SoundEvents.CHEST_OPEN);
           }
 
           @Override
-          protected void onContainerClose(World world, BlockPos pos, BlockState state) {
-            ReinforcedChestBlockEntity.playSound(world, pos, state, SoundEvents.BLOCK_CHEST_CLOSE);
+          protected void onClose(Level world, BlockPos pos, BlockState state) {
+            ReinforcedChestBlockEntity.playSound(world, pos, state, SoundEvents.CHEST_CLOSE);
           }
 
           @Override
-          protected void onViewerCountUpdate(
-              World world, BlockPos pos, BlockState state, int oldViewerCount, int newViewerCount) {
-            ReinforcedChestBlockEntity.this.onViewerCountUpdate(
+          protected void openerCountChanged(
+              Level world, BlockPos pos, BlockState state, int oldViewerCount, int newViewerCount) {
+            ReinforcedChestBlockEntity.this.signalOpenCount(
                 world, pos, state, oldViewerCount, newViewerCount);
           }
 
           @Override
-          public boolean isPlayerViewing(PlayerEntity player) {
-            if (player.currentScreenHandler instanceof ReinforcedStorageScreenHandler) {
-              Inventory inventory =
-                  ((ReinforcedStorageScreenHandler) player.currentScreenHandler).getInventory();
+          public boolean isOwnContainer(Player player) {
+            if (player.containerMenu instanceof ReinforcedStorageScreenHandler) {
+              Container inventory =
+                  ((ReinforcedStorageScreenHandler) player.containerMenu).getInventory();
               return inventory == ReinforcedChestBlockEntity.this
-                  || inventory instanceof DoubleInventory
-                      && ((DoubleInventory) inventory).isPart(ReinforcedChestBlockEntity.this);
+                  || inventory instanceof CompoundContainer
+                      && ((CompoundContainer) inventory).contains(ReinforcedChestBlockEntity.this);
             }
             return false;
           }
@@ -68,71 +67,71 @@ public class ReinforcedChestBlockEntity extends ChestBlockEntity {
   }
 
   @Override
-  public int size() {
+  public int getContainerSize() {
     return this.cachedMaterial.getSize();
   }
 
   @Override
-  protected Text getContainerName() {
-    String namespace = BlockEntityType.getId(this.getType()).getNamespace();
-    return Text.translatable(
+  protected Component getDefaultName() {
+    String namespace = BlockEntityType.getKey(this.getType()).getNamespace();
+    return Component.translatable(
         "container." + namespace + "." + this.cachedMaterial.getName() + "Chest");
   }
 
-  static void playSound(World world, BlockPos pos, BlockState state, SoundEvent soundEvent) {
-    ChestType chestType = (ChestType) state.get(ChestBlock.CHEST_TYPE);
+  static void playSound(Level world, BlockPos pos, BlockState state, SoundEvent soundEvent) {
+    ChestType chestType = (ChestType) state.getValue(ChestBlock.TYPE);
     if (chestType != ChestType.LEFT) {
       double d = (double) pos.getX() + 0.5D;
       double e = (double) pos.getY() + 0.5D;
       double f = (double) pos.getZ() + 0.5D;
       if (chestType == ChestType.RIGHT) {
-        Direction direction = ChestBlock.getFacing(state);
-        d += (double) direction.getOffsetX() * 0.5D;
-        f += (double) direction.getOffsetZ() * 0.5D;
+        Direction direction = ChestBlock.getConnectedDirection(state);
+        d += (double) direction.getStepX() * 0.5D;
+        f += (double) direction.getStepZ() * 0.5D;
       }
 
       world.playSound(
-          (PlayerEntity) null,
+          (Player) null,
           d,
           e,
           f,
           soundEvent,
-          SoundCategory.BLOCKS,
+          SoundSource.BLOCKS,
           0.5F,
           world.random.nextFloat() * 0.1F + 0.9F);
     }
   }
 
   @Override
-  public void onOpen(ContainerUser user) {
-    if (!this.removed && !user.asLivingEntity().isSpectator()) {
-      this.stateManager.openContainer(
-          user.asLivingEntity(),
-          this.getWorld(),
-          this.getPos(),
-          this.getCachedState(),
+  public void startOpen(ContainerUser user) {
+    if (!this.remove && !user.getLivingEntity().isSpectator()) {
+      this.stateManager.incrementOpeners(
+          user.getLivingEntity(),
+          this.getLevel(),
+          this.getBlockPos(),
+          this.getBlockState(),
           user.getContainerInteractionRange());
     }
   }
 
   @Override
-  public void onClose(ContainerUser user) {
-    if (!this.removed && !user.asLivingEntity().isSpectator()) {
-      this.stateManager.closeContainer(
-          user.asLivingEntity(), this.getWorld(), this.getPos(), this.getCachedState());
+  public void stopOpen(ContainerUser user) {
+    if (!this.remove && !user.getLivingEntity().isSpectator()) {
+      this.stateManager.decrementOpeners(
+          user.getLivingEntity(), this.getLevel(), this.getBlockPos(), this.getBlockState());
     }
   }
 
   @Override
-  protected ScreenHandler createScreenHandler(int syncId, PlayerInventory playerInventory) {
+  protected AbstractContainerMenu createMenu(int syncId, Inventory playerInventory) {
     return ReinforcedStorageScreenHandler.createSingleBlockScreen(
         this.cachedMaterial, syncId, playerInventory, this);
   }
 
   @Override
-  public void onScheduledTick() {
-    if (!this.removed) {
-      this.stateManager.updateViewerCount(this.getWorld(), this.getPos(), this.getCachedState());
+  public void recheckOpen() {
+    if (!this.remove) {
+      this.stateManager.recheckOpeners(this.getLevel(), this.getBlockPos(), this.getBlockState());
     }
   }
 

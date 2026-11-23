@@ -1,16 +1,16 @@
 package atonkish.reinfchest.api;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.item.Item;
-import net.minecraft.util.Identifier;
-
 import atonkish.reinfchest.block.ModBlocks;
 import atonkish.reinfchest.block.entity.ModBlockEntityType;
 import atonkish.reinfchest.block.entity.ReinforcedChestBlockEntity;
 import atonkish.reinfchest.item.ModItems;
 import atonkish.reinfchest.stat.ModStats;
 import atonkish.reinfcore.util.ReinforcingMaterial;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public class ReinforcedChestsRegistry {
   public static Identifier registerMaterialOpenStat(
@@ -19,7 +19,7 @@ public class ReinforcedChestsRegistry {
   }
 
   public static Block registerMaterialBlock(
-      String namespace, ReinforcingMaterial material, Block.Settings settings) {
+      String namespace, ReinforcingMaterial material, BlockBehaviour.Properties settings) {
     return ModBlocks.registerMaterial(namespace, material, settings);
   }
 
@@ -29,7 +29,7 @@ public class ReinforcedChestsRegistry {
   }
 
   public static Item registerMaterialItem(
-      String namespace, ReinforcingMaterial material, Item.Settings settings) {
+      String namespace, ReinforcingMaterial material, Item.Properties settings) {
     return ModItems.registerMaterial(material, settings);
   }
 
