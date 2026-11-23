@@ -3,8 +3,11 @@ package atonkish.reinfchest.mixin.datafixer.fix;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.util.datafix.fixes.ItemStackComponentizationFix;
+
 import com.mojang.serialization.Dynamic;
+
+import net.minecraft.util.datafix.fixes.ItemStackComponentizationFix;
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

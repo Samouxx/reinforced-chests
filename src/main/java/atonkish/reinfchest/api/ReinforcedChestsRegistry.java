@@ -1,16 +1,17 @@
 package atonkish.reinfchest.api;
 
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+
 import atonkish.reinfchest.block.ModBlocks;
 import atonkish.reinfchest.block.entity.ModBlockEntityType;
 import atonkish.reinfchest.block.entity.ReinforcedChestBlockEntity;
 import atonkish.reinfchest.item.ModItems;
 import atonkish.reinfchest.stat.ModStats;
 import atonkish.reinfcore.util.ReinforcingMaterial;
-import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public class ReinforcedChestsRegistry {
   public static Identifier registerMaterialOpenStat(

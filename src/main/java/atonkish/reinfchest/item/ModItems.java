@@ -4,7 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Function;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -13,6 +13,9 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+
 import atonkish.reinfchest.block.ModBlocks;
 import atonkish.reinfcore.item.ModItemGroup;
 import atonkish.reinfcore.item.ModItemGroups;
@@ -33,11 +36,11 @@ public class ModItems {
           ModItems.register(
               ModBlocks.REINFORCED_CHEST_MAP.get(material),
               REINFORCED_CHEST_SETTINGS_MAP.get(material));
-      ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS)
+      CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS)
           .register(content -> content.accept(item));
-      ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.REDSTONE_BLOCKS)
+      CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.REDSTONE_BLOCKS)
           .register(content -> content.accept(item));
-      ItemGroupEvents.modifyEntriesEvent(ModItemGroups.REINFORCED_STORAGE)
+      CreativeModeTabEvents.modifyOutputEvent(ModItemGroups.REINFORCED_STORAGE)
           .register(content -> content.accept(item));
       REINFORCED_CHEST_MAP.put(material, item);
     }
@@ -47,7 +50,8 @@ public class ModItems {
 
   public static void registerMaterialItemGroupIcon(ReinforcingMaterial material) {
     Item item = REINFORCED_CHEST_MAP.get(material);
-    ModItemGroup.setIcon(BuiltInRegistries.CREATIVE_MODE_TAB.getValue(ModItemGroups.REINFORCED_STORAGE), item);
+    ModItemGroup.setIcon(
+        BuiltInRegistries.CREATIVE_MODE_TAB.getValue(ModItemGroups.REINFORCED_STORAGE), item);
   }
 
   private static ResourceKey<Item> keyOf(ResourceKey<Block> blockKey) {

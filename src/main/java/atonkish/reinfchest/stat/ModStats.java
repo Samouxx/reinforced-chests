@@ -2,11 +2,13 @@ package atonkish.reinfchest.stat;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.stats.StatFormatter;
 import net.minecraft.stats.Stats;
+
 import atonkish.reinfcore.util.ReinforcingMaterial;
 
 public class ModStats {

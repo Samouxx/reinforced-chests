@@ -4,7 +4,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
@@ -24,6 +26,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+
 import org.jetbrains.annotations.Nullable;
 
 import atonkish.reinfchest.block.entity.ReinforcedChestBlockEntity;
@@ -34,8 +37,7 @@ import atonkish.reinfcore.util.ReinforcingMaterial;
 public class ReinforcedChestBlock extends ChestBlock {
   private static final Map<
           ReinforcingMaterial,
-          DoubleBlockCombiner.Combiner<
-              ChestBlockEntity, Optional<MenuProvider>>>
+          DoubleBlockCombiner.Combiner<ChestBlockEntity, Optional<MenuProvider>>>
       NAME_RETRIEVER_MAP = new LinkedHashMap<>();
   private final ReinforcingMaterial material;
 
@@ -51,62 +53,60 @@ public class ReinforcedChestBlock extends ChestBlock {
     registerMaterialNameRetriever(material);
   }
 
-  protected static DoubleBlockCombiner.Combiner<
-          ChestBlockEntity, Optional<MenuProvider>>
+  protected static DoubleBlockCombiner.Combiner<ChestBlockEntity, Optional<MenuProvider>>
       registerMaterialNameRetriever(ReinforcingMaterial material) {
     if (!NAME_RETRIEVER_MAP.containsKey(material)) {
-      DoubleBlockCombiner.Combiner<ChestBlockEntity, Optional<MenuProvider>>
-          nameRetriever =
-              new DoubleBlockCombiner.Combiner<
-                  ChestBlockEntity, Optional<MenuProvider>>() {
-                public Optional<MenuProvider> acceptDouble(
-                    ChestBlockEntity chestBlockEntity, ChestBlockEntity chestBlockEntity2) {
-                  final Container inventory =
-                      new CompoundContainer(chestBlockEntity, chestBlockEntity2);
-                  return Optional.of(
-                      new MenuProvider() {
-                        @Nullable public AbstractContainerMenu createMenu(
-                            int i, Inventory playerInventory, Player playerEntity) {
-                          if (chestBlockEntity.canOpen(playerEntity)
-                              && chestBlockEntity2.canOpen(playerEntity)) {
-                            chestBlockEntity.unpackLootTable(playerInventory.player);
-                            chestBlockEntity2.unpackLootTable(playerInventory.player);
-                            return ReinforcedStorageScreenHandler.createDoubleBlockScreen(
-                                material, i, playerInventory, inventory);
-                          } else {
-                            return null;
-                          }
-                        }
+      DoubleBlockCombiner.Combiner<ChestBlockEntity, Optional<MenuProvider>> nameRetriever =
+          new DoubleBlockCombiner.Combiner<ChestBlockEntity, Optional<MenuProvider>>() {
+            public Optional<MenuProvider> acceptDouble(
+                ChestBlockEntity chestBlockEntity, ChestBlockEntity chestBlockEntity2) {
+              final Container inventory =
+                  new CompoundContainer(chestBlockEntity, chestBlockEntity2);
+              return Optional.of(
+                  new MenuProvider() {
+                    @Nullable public AbstractContainerMenu createMenu(
+                        int i, Inventory playerInventory, Player playerEntity) {
+                      if (chestBlockEntity.canOpen(playerEntity)
+                          && chestBlockEntity2.canOpen(playerEntity)) {
+                        chestBlockEntity.unpackLootTable(playerInventory.player);
+                        chestBlockEntity2.unpackLootTable(playerInventory.player);
+                        return ReinforcedStorageScreenHandler.createDoubleBlockScreen(
+                            material, i, playerInventory, inventory);
+                      } else {
+                        return null;
+                      }
+                    }
 
-                        public Component getDisplayName() {
-                          if (chestBlockEntity.hasCustomName()) {
-                            return chestBlockEntity.getDisplayName();
-                          } else {
-                            String namespace =
-                                BlockEntityType.getKey(chestBlockEntity.getType()).getNamespace();
-                            return (Component)
-                                (chestBlockEntity2.hasCustomName()
-                                    ? chestBlockEntity2.getDisplayName()
-                                    : Component.translatable(
-                                        "container."
-                                            + namespace
-                                            + "."
-                                            + material.getName()
-                                            + "ChestDouble"));
-                          }
-                        }
-                      });
-                }
+                    public Component getDisplayName() {
+                      if (chestBlockEntity.hasCustomName()) {
+                        return chestBlockEntity.getDisplayName();
+                      } else {
+                        String namespace =
+                            BuiltInRegistries.BLOCK_ENTITY_TYPE
+                                .getKey(chestBlockEntity.getType())
+                                .getNamespace();
+                        return (Component)
+                            (chestBlockEntity2.hasCustomName()
+                                ? chestBlockEntity2.getDisplayName()
+                                : Component.translatable(
+                                    "container."
+                                        + namespace
+                                        + "."
+                                        + material.getName()
+                                        + "ChestDouble"));
+                      }
+                    }
+                  });
+            }
 
-                public Optional<MenuProvider> acceptSingle(
-                    ChestBlockEntity chestBlockEntity) {
-                  return Optional.of(chestBlockEntity);
-                }
+            public Optional<MenuProvider> acceptSingle(ChestBlockEntity chestBlockEntity) {
+              return Optional.of(chestBlockEntity);
+            }
 
-                public Optional<MenuProvider> acceptNone() {
-                  return Optional.empty();
-                }
-              };
+            public Optional<MenuProvider> acceptNone() {
+              return Optional.empty();
+            }
+          };
       NAME_RETRIEVER_MAP.put(material, nameRetriever);
     }
 
@@ -119,11 +119,9 @@ public class ReinforcedChestBlock extends ChestBlock {
   }
 
   @Override
-  @Nullable public MenuProvider getMenuProvider(
-      BlockState state, Level world, BlockPos pos) {
+  @Nullable public MenuProvider getMenuProvider(BlockState state, Level world, BlockPos pos) {
     return ((Optional<MenuProvider>)
-            this.combine(state, world, pos, false)
-                .apply(NAME_RETRIEVER_MAP.get(this.material)))
+            this.combine(state, world, pos, false).apply(NAME_RETRIEVER_MAP.get(this.material)))
         .orElse((MenuProvider) null);
   }
 

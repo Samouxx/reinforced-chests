@@ -1,10 +1,9 @@
 package atonkish.reinfchest.block.entity;
 
-import atonkish.reinfcore.screen.ReinforcedStorageScreenHandler;
-import atonkish.reinfcore.util.ReinforcingMaterial;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -18,11 +17,13 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.ChestBlock;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
+
+import atonkish.reinfcore.screen.ReinforcedStorageScreenHandler;
+import atonkish.reinfcore.util.ReinforcingMaterial;
 
 public class ReinforcedChestBlockEntity extends ChestBlockEntity {
   private final ContainerOpenersCounter stateManager;
@@ -73,7 +74,7 @@ public class ReinforcedChestBlockEntity extends ChestBlockEntity {
 
   @Override
   protected Component getDefaultName() {
-    String namespace = BlockEntityType.getKey(this.getType()).getNamespace();
+    String namespace = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(this.getType()).getNamespace();
     return Component.translatable(
         "container." + namespace + "." + this.cachedMaterial.getName() + "Chest");
   }
@@ -98,7 +99,7 @@ public class ReinforcedChestBlockEntity extends ChestBlockEntity {
           soundEvent,
           SoundSource.BLOCKS,
           0.5F,
-          world.random.nextFloat() * 0.1F + 0.9F);
+          world.getRandom().nextFloat() * 0.1F + 0.9F);
     }
   }
 

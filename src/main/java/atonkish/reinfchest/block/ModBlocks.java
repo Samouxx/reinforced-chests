@@ -3,6 +3,7 @@ package atonkish.reinfchest.block;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Function;
+
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -11,13 +12,14 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+
 import atonkish.reinfchest.block.entity.ModBlockEntityType;
 import atonkish.reinfcore.util.ReinforcingMaterial;
 
 public class ModBlocks {
   public static final Map<ReinforcingMaterial, Block> REINFORCED_CHEST_MAP = new LinkedHashMap<>();
-  public static final Map<ReinforcingMaterial, BlockBehaviour.Properties> REINFORCED_CHEST_SETTINGS_MAP =
-      new LinkedHashMap<>();
+  public static final Map<ReinforcingMaterial, BlockBehaviour.Properties>
+      REINFORCED_CHEST_SETTINGS_MAP = new LinkedHashMap<>();
 
   public static Block registerMaterial(
       String namespace, ReinforcingMaterial material, BlockBehaviour.Properties settings) {

@@ -1,14 +1,14 @@
 package atonkish.reinfchest.util;
 
-import atonkish.reinfcore.api.ReinforcedCoreRegistry;
-import atonkish.reinfcore.util.ReinforcingMaterial;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
+
+import atonkish.reinfcore.api.ReinforcedCoreRegistry;
+import atonkish.reinfcore.util.ReinforcingMaterial;
 
 public enum ReinforcingMaterialSettings {
   COPPER(
@@ -54,7 +54,9 @@ public enum ReinforcingMaterialSettings {
   private final Item.Properties itemSettings;
 
   private ReinforcingMaterialSettings(
-      ReinforcingMaterial material, BlockBehaviour.Properties blockSettings, Item.Properties itemSettings) {
+      ReinforcingMaterial material,
+      BlockBehaviour.Properties blockSettings,
+      Item.Properties itemSettings) {
     this.material = material;
     this.blockSettings = blockSettings;
     this.itemSettings = itemSettings;

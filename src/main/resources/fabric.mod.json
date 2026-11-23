@@ -6,10 +6,11 @@
   "name": "Reinforced Chests",
   "description": "Adds reinforced chests.",
   "authors": ["Aton-Kish"],
+  "contributors": ["Samouxx (26.x port)"],
   "contact": {
-    "homepage": "https://www.curseforge.com/minecraft/mc-mods/reinforced-chests",
-    "sources": "https://github.com/Aton-Kish/reinforced-chests",
-    "issues": "https://github.com/Aton-Kish/reinforced-chests/issues"
+    "homepage": "https://github.com/Samouxx/reinforced-chests",
+    "sources": "https://github.com/Samouxx/reinforced-chests",
+    "issues": "https://github.com/Samouxx/reinforced-chests/issues"
   },
 
   "license": "MIT",
@@ -19,17 +20,14 @@
   "entrypoints": {
     "reinfcore": ["atonkish.reinfchest.ReinforcedChestsMod"],
     "reinfcore-client": ["atonkish.reinfchest.ReinforcedChestsClientMod"],
-    "reinfcore-gametest": [
-      "atonkish.reinfchest.gametest.ReinforcedChestsModGameTest"
-    ],
     "modmenu": ["atonkish.reinfcore.integration.modmenu.ModMenu"]
   },
   "mixins": ["reinfchest.mixins.json"],
 
   "depends": {
-    "fabricloader": ">=0.18.2",
-    "minecraft": "~1.21.11",
-    "java": ">=21",
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
     "fabric-api": "*"
   },
   "suggests": {

@@ -3,11 +3,14 @@ package atonkish.reinfchest.mixin.datafixer.schema;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
-import net.minecraft.util.datafix.fixes.References;
-import net.minecraft.util.datafix.schemas.V1460;
+
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.templates.TypeTemplate;
+
+import net.minecraft.util.datafix.fixes.References;
+import net.minecraft.util.datafix.schemas.V1460;
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

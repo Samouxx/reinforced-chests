@@ -1,9 +1,11 @@
 package atonkish.reinfchest;
 
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+
 import atonkish.reinfchest.api.ReinforcedChestsClientModInitializer;
 import atonkish.reinfchest.api.ReinforcedChestsClientRegistry;
 import atonkish.reinfchest.block.entity.ModBlockEntityType;
