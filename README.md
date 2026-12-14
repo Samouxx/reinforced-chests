@@ -1,17 +1,17 @@
 # Reinforced Chests (26.x port)
 
-> **Unofficial port to Minecraft 26.3 (Fabric).**
+> **Unofficial port to Minecraft 26.4 (Fabric).**
 > This is a modified version of [Reinforced Chests](https://github.com/Aton-Kish/reinforced-chests) by **Aton-Kish**,
 > ported by **Samouxx** in November 2026. The original mod stopped at Minecraft 1.21.11.
 > Please report problems with this port [here](https://github.com/Samouxx/reinforced-chests/issues), not to the original author.
 >
 > Changes from the original 4.0.0-beta:
-> - ported to Minecraft 26.3, with its library [Reinforced Core](https://github.com/Samouxx/reinforced-core), which is bundled in the jar;
+> - ported to Minecraft 26.3 then 26.4, with its library [Reinforced Core](https://github.com/Samouxx/reinforced-core), which is bundled in the jar;
 > - same block and item ids: chests from 1.21.11 worlds keep their contents (tested);
 > - the automated tests (gametest) were removed;
 > - requires Fabric API; Mod Menu is optional.
 >
-> To build: run `gradlew publishToMavenLocal` in the reinforced-core port first, then `gradlew build` here.
+> To build: run `gradlew publishToMavenLocal` in the reinforced-core port first (same Minecraft version), then `gradlew build` here.
 >
 > License: MIT, like the original ([LICENSE](./LICENSE)).
 

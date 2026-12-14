@@ -1,6 +1,10 @@
 package atonkish.reinfchest;
 
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -9,6 +13,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import atonkish.reinfchest.api.ReinforcedChestsClientModInitializer;
 import atonkish.reinfchest.api.ReinforcedChestsClientRegistry;
 import atonkish.reinfchest.block.entity.ModBlockEntityType;
+import atonkish.reinfchest.block.entity.ReinforcedChestBlockEntity;
 import atonkish.reinfchest.client.render.block.entity.ReinforcedChestBlockEntityRenderer;
 import atonkish.reinfchest.util.ReinforcingMaterialSettings;
 import atonkish.reinfcore.api.ReinforcedCoreClientModInitializer;
@@ -55,10 +60,18 @@ public class ReinforcedChestsClientMod implements ReinforcedCoreClientModInitial
       ReinforcedChestsClientRegistry.registerMaterialRightSprite(
           ReinforcedChestsMod.MOD_ID, material);
 
-      // Block Entity Renderer
-      BlockEntityRenderers.register(
-          ModBlockEntityType.REINFORCED_CHEST_MAP.get(material),
-          ReinforcedChestBlockEntityRenderer::new);
+      // Block Entity Renderer: 26.4 replaced BlockEntityRenderers.register with a client registry,
+      // keyed by the block entity type's id
+      BlockEntityType<ReinforcedChestBlockEntity> type =
+          ModBlockEntityType.REINFORCED_CHEST_MAP.get(material);
+      BlockEntityRendererProvider<
+              ReinforcedChestBlockEntity,
+              ReinforcedChestBlockEntityRenderer.ReinforcedChestRenderState>
+          provider = ReinforcedChestBlockEntityRenderer::new;
+      Registry.register(
+          BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
+          BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type),
+          provider);
     }
   }
 }
