@@ -61,13 +61,21 @@ public class ReinforcedChestsClientMod implements ReinforcedCoreClientModInitial
           ReinforcedChestsMod.MOD_ID, material);
 
       // Block Entity Renderer: 26.4 replaced BlockEntityRenderers.register with a client registry,
-      // keyed by the block entity type's id
+      // keyed by the block entity type's id. Anonymous class, not a method reference: the registry
+      // refuses the same object twice.
       BlockEntityType<ReinforcedChestBlockEntity> type =
           ModBlockEntityType.REINFORCED_CHEST_MAP.get(material);
       BlockEntityRendererProvider<
               ReinforcedChestBlockEntity,
               ReinforcedChestBlockEntityRenderer.ReinforcedChestRenderState>
-          provider = ReinforcedChestBlockEntityRenderer::new;
+          provider =
+              new BlockEntityRendererProvider<>() {
+                @Override
+                public ReinforcedChestBlockEntityRenderer create(
+                    BlockEntityRendererProvider.Context context) {
+                  return new ReinforcedChestBlockEntityRenderer(context);
+                }
+              };
       Registry.register(
           BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
           BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type),
